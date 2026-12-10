@@ -1,5 +1,8 @@
 #include <exception>
+#include <algorithm>
 #include <filesystem>
+#include <string_view>
+#include <array>
 #include <iostream>
 #include <iomanip>
 #include <map>
@@ -10,6 +13,15 @@ namespace fs = std::filesystem;
 
 char getChar();
 int getInt();
+
+constexpr std::array<std::string_view, 7> EXTENSIONS = {
+	".mp3", ".mp4",
+	".exe",
+	".png", ".jpg", ".jpeg",
+	".mp4"
+};
+
+bool isValidExtension(std::string_view ext);
 
 int main(int argc, char** argv) {
 	if (argc != 2) { throw std::invalid_argument("Pass target directory as an argument!"); }
@@ -35,6 +47,8 @@ int main(int argc, char** argv) {
 
 	for (const auto& entry : fs::recursive_directory_iterator(targetDir.lexically_normal())) {
 		if (!entry.is_regular_file()) { continue; }
+		if (!isValidExtension(entry.path().extension().string())) { continue; }
+
 		const std::string counter = "[" + std::to_string(i) + "/" + std::to_string(totalEntries) + "]";
 		
 		std::cout << std::left << std::setw(8) << counter;
@@ -122,4 +136,10 @@ int getInt() {
 	return i;
 }
 
+bool isValidExtension(std::string_view ext) {
 
+	auto it = std::find(EXTENSIONS.begin(), EXTENSIONS.end(), ext);
+
+	return it != EXTENSIONS.end();
+
+}
