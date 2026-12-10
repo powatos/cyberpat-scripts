@@ -104,7 +104,15 @@ int main(int argc, char** argv) {
 
 	for (const auto& entry : fs::recursive_directory_iterator(targetDir.lexically_normal())) {
 		if (!fs::is_directory(entry.path())) { continue; }
-		if (fs::is_empty(entry.path())) { fs::remove(entry.path()); }
+		if (fs::is_empty(entry.path())) { 
+			std::error_code ec;
+			const bool deleted = fs::remove(entry.path(), ec);
+
+			if (!deleted) {
+				std::cerr << "Error deleting folder: " << entry.path().string() << ": " << ec.message();
+			}
+			std::cout << '\n';
+		}
 	}
 	std::cout << "\n Cherry pick complete";
 
