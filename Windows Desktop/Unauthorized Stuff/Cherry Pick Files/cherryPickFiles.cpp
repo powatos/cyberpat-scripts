@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
     		fs::recursive_directory_iterator(targetDir),
     		fs::recursive_directory_iterator(),
     		[](const auto& entry) {
-        		return entry.is_regular_file();
+        		return entry.is_regular_file() && isValidExtension(entry.path().extension().string());
     		}
 	);
 
